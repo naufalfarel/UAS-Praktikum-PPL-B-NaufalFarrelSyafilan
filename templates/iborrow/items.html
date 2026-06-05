@@ -1,0 +1,52 @@
+{% extends 'iborrow/base.html' %}
+{% block title %}Daftar Alat{% endblock %}
+{% block content %}
+<div class="container mt-2">
+    <div class="page-header">
+        <h1>Daftar Alat Lab</h1>
+    </div>
+    <form method="get" class="filter-bar">
+        <input type="text" name="search" value="{{ search }}" placeholder="Cari nama/kode alat..." class="form-control">
+        <select name="category" class="form-control">
+            <option value="">Semua Kategori</option>
+            {% for val, label in categories %}
+            <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn-primary">Cari</button>
+        {% if search or selected_category %}<a href="{% url 'items_list' %}" class="btn-outline">Reset</a>{% endif %}
+    </form>
+
+    <div class="grid-3 mt-2">
+        {% for item in items %}
+        <div class="card">
+            <div class="card-icon">🔧</div>
+            <div class="card-body">
+                <span class="badge-category">{{ item.get_category_display }}</span>
+                <h3>{{ item.name }}</h3>
+                <p class="text-muted">{{ item.code }} • {{ item.location }}</p>
+                <p>Stok: <strong>{{ item.stock_available }}</strong>/{{ item.stock_total }}</p>
+                <span class="status-badge status-{{ item.condition }}">{{ item.get_condition_display }}</span>
+            </div>
+            <div class="card-footer">
+                {% if item.is_available %}
+                    <a href="{% url 'borrow_form' item.id %}" class="btn-primary w-full">Pinjam</a>
+                {% else %}
+                    <button class="btn-disabled w-full" disabled>Stok Habis</button>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted">Tidak ada alat ditemukan.</p>
+        {% endfor %}
+    </div>
+
+    {% if items.has_other_pages %}
+    <div class="pagination mt-2">
+        {% if items.has_previous %}<a href="?page={{ items.previous_page_number }}&search={{ search }}&category={{ selected_category }}" class="btn-outline">← Sebelumnya</a>{% endif %}
+        <span>Halaman {{ items.number }} dari {{ items.paginator.num_pages }}</span>
+        {% if items.has_next %}<a href="?page={{ items.next_page_number }}&search={{ search }}&category={{ selected_category }}" class="btn-outline">Berikutnya →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

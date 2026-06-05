@@ -1,0 +1,39 @@
+{% extends 'iborrow/base.html' %}
+{% block title %}Form Peminjaman{% endblock %}
+{% block content %}
+<div class="container mt-2">
+    <div class="auth-card" style="max-width:600px">
+        <h2>Form Peminjaman Alat</h2>
+        <div class="card p-2 mb-2">
+            <strong>{{ item.name }}</strong>
+            <p class="text-muted">{{ item.code }} | {{ item.get_category_display }}</p>
+            <p>Stok tersedia: <strong>{{ item.stock_available }}</strong></p>
+        </div>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Jumlah</label>
+                <input type="number" name="quantity" class="form-control" min="1" max="{{ item.stock_available }}" value="1" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Tanggal Pinjam</label>
+                    <input type="date" name="borrow_date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Kembali</label>
+                    <input type="date" name="return_date" class="form-control" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Keperluan</label>
+                <textarea name="purpose" class="form-control" rows="3" required placeholder="Jelaskan keperluan peminjaman..."></textarea>
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'items_list' %}" class="btn-outline">Batal</a>
+                <button type="submit" class="btn-primary">Ajukan Peminjaman</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

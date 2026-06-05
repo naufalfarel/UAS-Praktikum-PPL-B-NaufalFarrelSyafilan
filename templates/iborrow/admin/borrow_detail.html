@@ -1,0 +1,44 @@
+{% extends 'iborrow/admin/base_admin.html' %}
+{% block title %}Detail Peminjaman{% endblock %}
+{% block page_title %}Detail Peminjaman{% endblock %}
+{% block content %}
+<div class="card p-2" style="max-width:700px">
+    <div class="detail-grid">
+        <div><strong>Kode</strong><p>{{ borrow.borrow_code }}</p></div>
+        <div><strong>Status</strong><p><span class="status-badge status-{{ borrow.status }}">{{ borrow.get_status_display }}</span></p></div>
+        <div><strong>Peminjam</strong><p>{{ borrow.user.get_full_name|default:borrow.user.username }}<br><small>{{ borrow.user.nim_nip }}</small></p></div>
+        <div><strong>Alat</strong><p>{{ borrow.item.name }}<br><small>{{ borrow.item.code }}</small></p></div>
+        <div><strong>Jumlah</strong><p>{{ borrow.quantity }}</p></div>
+        <div><strong>Keperluan</strong><p>{{ borrow.purpose }}</p></div>
+        <div><strong>Tgl Pinjam</strong><p>{{ borrow.borrow_date }}</p></div>
+        <div><strong>Tgl Kembali</strong><p>{{ borrow.return_date }}</p></div>
+        {% if borrow.actual_return_date %}
+        <div><strong>Tgl Kembali Aktual</strong><p>{{ borrow.actual_return_date }}</p></div>
+        {% endif %}
+        {% if borrow.approved_by %}
+        <div><strong>Disetujui Oleh</strong><p>{{ borrow.approved_by.get_full_name }}</p></div>
+        {% endif %}
+    </div>
+
+    <div class="form-actions mt-2">
+        <a href="{% url 'admin_borrows' %}" class="btn-outline">← Kembali</a>
+        {% if borrow.status == 'menunggu' %}
+        <form method="post" action="{% url 'admin_borrow_action' borrow.id %}" style="display:inline">
+            {% csrf_token %}
+            <button name="action" value="setujui" class="btn-primary">✅ Setujui</button>
+            <button name="action" value="tolak" class="btn-danger">❌ Tolak</button>
+        </form>
+        {% elif borrow.status == 'disetujui' %}
+        <form method="post" action="{% url 'admin_borrow_action' borrow.id %}" style="display:inline">
+            {% csrf_token %}
+            <button name="action" value="pinjam" class="btn-primary">📦 Tandai Dipinjam</button>
+        </form>
+        {% elif borrow.status == 'dipinjam' or borrow.status == 'terlambat' %}
+        <form method="post" action="{% url 'admin_borrow_action' borrow.id %}" style="display:inline">
+            {% csrf_token %}
+            <button name="action" value="kembali" class="btn-primary">🔄 Tandai Dikembalikan</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

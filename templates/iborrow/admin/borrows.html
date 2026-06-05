@@ -1,0 +1,47 @@
+{% extends 'iborrow/admin/base_admin.html' %}
+{% block title %}Kelola Peminjaman{% endblock %}
+{% block page_title %}Kelola Peminjaman{% endblock %}
+{% block content %}
+<form method="get" class="filter-bar mb-2">
+    <input type="text" name="search" value="{{ search }}" placeholder="Cari kode/nama..." class="form-control">
+    <select name="status" class="form-control">
+        <option value="">Semua Status</option>
+        {% for val, label in status_choices %}
+        <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary">Filter</button>
+    {% if search or selected_status %}<a href="{% url 'admin_borrows' %}" class="btn-outline">Reset</a>{% endif %}
+</form>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr><th>Kode</th><th>Peminjam</th><th>Alat</th><th>Tgl Pinjam</th><th>Tgl Kembali</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+            {% for borrow in borrows %}
+            <tr>
+                <td><strong>{{ borrow.borrow_code }}</strong></td>
+                <td>{{ borrow.user.get_full_name|default:borrow.user.username }}</td>
+                <td>{{ borrow.item.name }}</td>
+                <td>{{ borrow.borrow_date }}</td>
+                <td>{{ borrow.return_date }}</td>
+                <td><span class="status-badge status-{{ borrow.status }}">{{ borrow.get_status_display }}</span></td>
+                <td><a href="{% url 'admin_borrow_detail' borrow.id %}" class="btn-sm btn-outline">Detail</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-muted">Tidak ada peminjaman.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if borrows.has_other_pages %}
+<div class="pagination mt-2">
+    {% if borrows.has_previous %}<a href="?page={{ borrows.previous_page_number }}&status={{ selected_status }}&search={{ search }}" class="btn-outline">← Sebelumnya</a>{% endif %}
+    <span>Halaman {{ borrows.number }} dari {{ borrows.paginator.num_pages }}</span>
+    {% if borrows.has_next %}<a href="?page={{ borrows.next_page_number }}&status={{ selected_status }}&search={{ search }}" class="btn-outline">Berikutnya →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

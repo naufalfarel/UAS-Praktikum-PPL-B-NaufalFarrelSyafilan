@@ -1,0 +1,64 @@
+{% extends 'iborrow/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container mt-2">
+    <div class="page-header">
+        <h1>Selamat datang, {{ user.get_full_name|default:user.username }} 👋</h1>
+        <a href="{% url 'items_list' %}" class="btn-primary">+ Pinjam Alat Baru</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-num text-primary">{{ active_borrows }}</div>
+            <div class="stat-label">Peminjaman Aktif</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num text-warning">{{ pending_borrows }}</div>
+            <div class="stat-label">Menunggu Persetujuan</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num">{{ total_borrows }}</div>
+            <div class="stat-label">Total Peminjaman</div>
+        </div>
+    </div>
+
+    <div class="grid-2 mt-2">
+        <div class="card p-2">
+            <h3>5 Peminjaman Terbaru</h3>
+            <table class="table mt-1">
+                <thead>
+                    <tr><th>Kode</th><th>Alat</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for borrow in latest_borrows %}
+                    <tr>
+                        <td><strong>{{ borrow.borrow_code }}</strong></td>
+                        <td>{{ borrow.item.name }}</td>
+                        <td><span class="status-badge status-{{ borrow.status }}">{{ borrow.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-muted">Belum ada peminjaman.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <a href="{% url 'my_borrows' %}" class="btn-outline mt-1">Lihat Semua →</a>
+        </div>
+
+        <div class="card p-2">
+            <h3>Notifikasi Terbaru</h3>
+            <div class="notif-list mt-1">
+                {% for notif in notifications %}
+                <div class="notif-item">
+                    <strong>{{ notif.title }}</strong>
+                    <p>{{ notif.message }}</p>
+                    <small class="text-muted">{{ notif.created_at|timesince }} lalu</small>
+                </div>
+                {% empty %}
+                <p class="text-muted">Belum ada notifikasi.</p>
+                {% endfor %}
+            </div>
+            <a href="{% url 'notifications' %}" class="btn-outline mt-1">Lihat Semua →</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
