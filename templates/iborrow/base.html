@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}IBorrow{% endblock %} — Lab Informatika</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="container nav-inner">
+        <a href="{% url 'landing' %}" class="nav-brand">📦 IBorrow</a>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'items_list' %}">Alat</a>
+                <a href="{% url 'my_borrows' %}">Peminjaman Saya</a>
+                <a href="{% url 'notifications' %}">
+                    Notifikasi
+                    {% with unread=user.notifications.filter %}
+                    {% endwith %}
+                </a>
+                {% if user.is_admin_staff %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn-outline">Admin Panel</a>
+                {% endif %}
+                <a href="{% url 'profile' %}">{{ user.get_full_name|default:user.username }}</a>
+                <a href="{% url 'logout' %}" class="btn-outline">Keluar</a>
+            {% else %}
+                <a href="{% url 'login' %}">Masuk</a>
+                <a href="{% url 'register' %}" class="btn-primary">Daftar</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+{% if messages %}
+<div class="container mt-1">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+    <div class="container">
+        <p>© 2026 IBorrow — Sistem Peminjaman Lab Informatika</p>
+    </div>
+</footer>
+</body>
+</html>

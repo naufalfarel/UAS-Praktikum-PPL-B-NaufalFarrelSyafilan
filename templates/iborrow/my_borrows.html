@@ -1,0 +1,61 @@
+{% extends 'iborrow/base.html' %}
+{% block title %}Peminjaman Saya{% endblock %}
+{% block content %}
+<div class="container mt-2">
+    <div class="page-header">
+        <h1>Peminjaman Saya</h1>
+        <a href="{% url 'items_list' %}" class="btn-primary">+ Pinjam Baru</a>
+    </div>
+
+    <form method="get" class="filter-bar">
+        <select name="status" class="form-control">
+            <option value="">Semua Status</option>
+            {% for val, label in status_choices %}
+            <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn-primary">Filter</button>
+        {% if selected_status %}<a href="{% url 'my_borrows' %}" class="btn-outline">Reset</a>{% endif %}
+    </form>
+
+    <div class="card mt-2">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Kode</th><th>Alat</th><th>Tgl Pinjam</th>
+                    <th>Tgl Kembali</th><th>Status</th><th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for borrow in borrows %}
+                <tr>
+                    <td><strong>{{ borrow.borrow_code }}</strong></td>
+                    <td>{{ borrow.item.name }}</td>
+                    <td>{{ borrow.borrow_date }}</td>
+                    <td>{{ borrow.return_date }}</td>
+                    <td><span class="status-badge status-{{ borrow.status }}">{{ borrow.get_status_display }}</span></td>
+                    <td>
+                        {% if borrow.status == 'dipinjam' %}
+                        <form method="post" action="{% url 'extend_borrow' borrow.id %}" style="display:inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-sm btn-outline">+7 hari</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted text-center">Belum ada peminjaman.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if borrows.has_other_pages %}
+    <div class="pagination mt-2">
+        {% if borrows.has_previous %}<a href="?page={{ borrows.previous_page_number }}&status={{ selected_status }}" class="btn-outline">← Sebelumnya</a>{% endif %}
+        <span>Halaman {{ borrows.number }} dari {{ borrows.paginator.num_pages }}</span>
+        {% if borrows.has_next %}<a href="?page={{ borrows.next_page_number }}&status={{ selected_status }}" class="btn-outline">Berikutnya →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

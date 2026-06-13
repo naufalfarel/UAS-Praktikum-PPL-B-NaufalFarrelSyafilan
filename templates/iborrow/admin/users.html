@@ -1,0 +1,45 @@
+{% extends 'iborrow/admin/base_admin.html' %}
+{% block title %}Kelola Pengguna{% endblock %}
+{% block page_title %}Kelola Pengguna{% endblock %}
+{% block content %}
+<form method="get" class="filter-bar mb-2">
+    <input type="text" name="search" value="{{ search }}" placeholder="Cari username/nama..." class="form-control">
+    <select name="role" class="form-control">
+        <option value="">Semua Role</option>
+        <option value="mahasiswa" {% if role_filter == 'mahasiswa' %}selected{% endif %}>Mahasiswa</option>
+        <option value="staf" {% if role_filter == 'staf' %}selected{% endif %}>Staf</option>
+        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+    </select>
+    <button type="submit" class="btn-primary">Filter</button>
+</form>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr><th>Username</th><th>Nama</th><th>Email</th><th>NIM/NIP</th><th>Role</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td><strong>{{ u.username }}</strong></td>
+                <td>{{ u.get_full_name|default:'-' }}</td>
+                <td>{{ u.email|default:'-' }}</td>
+                <td>{{ u.nim_nip|default:'-' }}</td>
+                <td><span class="badge-category">{{ u.get_role_display }}</span></td>
+                <td>{% if u.is_active %}<span class="text-success">Aktif</span>{% else %}<span class="text-danger">Nonaktif</span>{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-muted">Tidak ada pengguna.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if users.has_other_pages %}
+<div class="pagination mt-2">
+    {% if users.has_previous %}<a href="?page={{ users.previous_page_number }}&search={{ search }}&role={{ role_filter }}" class="btn-outline">← Sebelumnya</a>{% endif %}
+    <span>Halaman {{ users.number }} dari {{ users.paginator.num_pages }}</span>
+    {% if users.has_next %}<a href="?page={{ users.next_page_number }}&search={{ search }}&role={{ role_filter }}" class="btn-outline">Berikutnya →</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

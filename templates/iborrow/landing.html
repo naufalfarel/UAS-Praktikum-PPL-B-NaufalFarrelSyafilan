@@ -1,0 +1,81 @@
+{% extends 'iborrow/base.html' %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <span class="badge">🚀 Versi 2.0</span>
+            <h1>Sistem Peminjaman<br>Pintar untuk <span class="text-primary">Lab Informatika</span></h1>
+            <p>IBorrow membantu mahasiswa, dosen, dan staf meminjam alat kampus dengan alur persetujuan yang transparan, notifikasi real-time, dan inventaris yang selalu terdata rapi.</p>
+            <div class="hero-actions">
+                <a href="{% url 'register' %}" class="btn-primary btn-lg">Mulai Sekarang →</a>
+                <a href="{% url 'items_list' %}" class="btn-outline btn-lg">Lihat Alat</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat"><strong>{{ total_items }}+</strong><span>Alat Tersedia</span></div>
+                <div class="stat"><strong>{{ total_borrows }}+</strong><span>Peminjaman Selesai</span></div>
+                <div class="stat"><strong>{{ total_users }}+</strong><span>Pengguna Aktif</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <h2 class="section-title">Alat Tersedia</h2>
+        <div class="grid-3">
+            {% for item in items %}
+            <div class="card">
+                <div class="card-icon">🔧</div>
+                <div class="card-body">
+                    <span class="badge-category">{{ item.get_category_display }}</span>
+                    <h3>{{ item.name }}</h3>
+                    <p>Kode: {{ item.code }}</p>
+                    <p>Stok: <strong>{{ item.stock_available }}</strong> / {{ item.stock_total }}</p>
+                    <span class="status-badge status-{{ item.condition }}">{{ item.get_condition_display }}</span>
+                </div>
+                <div class="card-footer">
+                    {% if user.is_authenticated %}
+                        {% if item.is_available %}
+                            <a href="{% url 'borrow_form' item.id %}" class="btn-primary w-full">Pinjam Sekarang</a>
+                        {% else %}
+                            <button class="btn-disabled w-full" disabled>Stok Habis</button>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn-outline w-full">Login untuk Pinjam</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <p>Belum ada alat tersedia.</p>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-2">
+            <a href="{% url 'items_list' %}" class="btn-outline">Lihat Semua Alat →</a>
+        </div>
+    </div>
+</section>
+
+<section class="section bg-light">
+    <div class="container">
+        <h2 class="section-title">Cara Kerja</h2>
+        <div class="grid-3">
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <h3>Daftar & Login</h3>
+                <p>Buat akun dengan NIM/NIP kamu dan login ke sistem.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <h3>Pilih Alat</h3>
+                <p>Cari alat yang dibutuhkan dan ajukan permohonan peminjaman.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <h3>Ambil & Kembalikan</h3>
+                <p>Setelah disetujui, ambil alat dan kembalikan tepat waktu.</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

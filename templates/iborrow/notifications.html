@@ -1,0 +1,35 @@
+{% extends 'iborrow/base.html' %}
+{% block title %}Notifikasi{% endblock %}
+{% block content %}
+<div class="container mt-2">
+    <h1>Notifikasi</h1>
+    <div class="notif-list-page mt-2">
+        {% for notif in notifications %}
+        <div class="notif-card {% if not notif.is_read %}notif-unread{% endif %}">
+            <div class="notif-info">
+                <strong>{{ notif.title }}</strong>
+                <p>{{ notif.message }}</p>
+                <small class="text-muted">{{ notif.created_at|timesince }} lalu</small>
+            </div>
+            {% if not notif.is_read %}
+            <form method="post" action="{% url 'mark_read' notif.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-sm btn-outline">Tandai Dibaca</button>
+            </form>
+            {% else %}
+            <span class="text-muted">✓ Dibaca</span>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-muted">Belum ada notifikasi.</p>
+        {% endfor %}
+    </div>
+    {% if notifications.has_other_pages %}
+    <div class="pagination mt-2">
+        {% if notifications.has_previous %}<a href="?page={{ notifications.previous_page_number }}" class="btn-outline">← Sebelumnya</a>{% endif %}
+        <span>Halaman {{ notifications.number }} dari {{ notifications.paginator.num_pages }}</span>
+        {% if notifications.has_next %}<a href="?page={{ notifications.next_page_number }}" class="btn-outline">Berikutnya →</a>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

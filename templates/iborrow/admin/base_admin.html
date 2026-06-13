@@ -1,0 +1,40 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin{% endblock %} — IBorrow Admin</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="admin-body">
+<div class="admin-layout">
+    <aside class="sidebar">
+        <div class="sidebar-brand">📦 IBorrow Admin</div>
+        <nav class="sidebar-nav">
+            <a href="{% url 'admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">🏠 Dashboard</a>
+            <a href="{% url 'admin_borrows' %}" class="{% if 'borrow' in request.resolver_match.url_name %}active{% endif %}">📋 Peminjaman</a>
+            <a href="{% url 'admin_items' %}" class="{% if 'item' in request.resolver_match.url_name %}active{% endif %}">🔧 Alat Lab</a>
+            <a href="{% url 'admin_users' %}" class="{% if 'user' in request.resolver_match.url_name %}active{% endif %}">👥 Pengguna</a>
+            <hr>
+            <a href="{% url 'landing' %}">🌐 Lihat Web</a>
+            <a href="{% url 'logout' %}">🚪 Keluar</a>
+        </nav>
+    </aside>
+    <div class="admin-content">
+        <div class="admin-topbar">
+            <span>{% block page_title %}Dashboard{% endblock %}</span>
+            <span>{{ user.get_full_name|default:user.username }} ({{ user.get_role_display }})</span>
+        </div>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <div class="admin-main">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+</div>
+</body>
+</html>

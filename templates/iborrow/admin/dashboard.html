@@ -1,0 +1,53 @@
+{% extends 'iborrow/admin/base_admin.html' %}
+{% block title %}Dashboard Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-num text-primary">{{ total_items }}</div>
+        <div class="stat-label">Total Alat</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num text-warning">{{ pending_borrows }}</div>
+        <div class="stat-label">Menunggu Persetujuan</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num text-success">{{ active_borrows }}</div>
+        <div class="stat-label">Sedang Dipinjam</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-num">{{ total_users }}</div>
+        <div class="stat-label">Total Mahasiswa</div>
+    </div>
+</div>
+
+{% if overdue_count %}
+<div class="alert alert-error mt-2">⚠️ Ada {{ overdue_count }} peminjaman yang terlambat dikembalikan!</div>
+{% endif %}
+
+<div class="card mt-2">
+    <div class="card-header">
+        <h3>Peminjaman Terbaru</h3>
+        <a href="{% url 'admin_borrows' %}" class="btn-outline btn-sm">Lihat Semua</a>
+    </div>
+    <table class="table">
+        <thead>
+            <tr><th>Kode</th><th>Peminjam</th><th>Alat</th><th>Tgl Pinjam</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody>
+            {% for borrow in recent_borrows %}
+            <tr>
+                <td><strong>{{ borrow.borrow_code }}</strong></td>
+                <td>{{ borrow.user.get_full_name|default:borrow.user.username }}</td>
+                <td>{{ borrow.item.name }}</td>
+                <td>{{ borrow.borrow_date }}</td>
+                <td><span class="status-badge status-{{ borrow.status }}">{{ borrow.get_status_display }}</span></td>
+                <td><a href="{% url 'admin_borrow_detail' borrow.id %}" class="btn-sm btn-outline">Detail</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-muted">Belum ada peminjaman.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
